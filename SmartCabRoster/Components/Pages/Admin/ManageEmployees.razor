@@ -1,0 +1,170 @@
+@page "/admin/employees"
+@rendermode InteractiveServer
+@inject IEmployeeService EmployeeService
+
+<PageTitle>Manage Employees</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Employee Management</h2>
+            <p class="text-muted mb-0">View and manage employees</p>
+        </div>
+        <div>
+            <button class="btn btn-primary" @onclick="ShowAddForm">
+                <span class="bi bi-plus-circle"></span> Add Employee
+            </button>
+        </div>
+    </div>
+
+    @if (showAddForm)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add New Employee</h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="@newEmployee" OnValidSubmit="AddEmployee">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Name *</label>
+                            <InputText class="form-control" @bind-Value="newEmployee.Name" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email *</label>
+                            <InputText type="email" class="form-control" @bind-Value="newEmployee.Email" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone *</label>
+                            <InputText class="form-control" @bind-Value="newEmployee.Phone" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department *</label>
+                            <InputText class="form-control" @bind-Value="newEmployee.Department" required />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Home Address *</label>
+                            <InputTextArea class="form-control" @bind-Value="newEmployee.HomeAddress" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Latitude *</label>
+                            <InputNumber class="form-control" @bind-Value="newEmployee.Latitude" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Longitude *</label>
+                            <InputNumber class="form-control" @bind-Value="newEmployee.Longitude" required />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" @onclick="() => showAddForm = false">Cancel</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">Employee List (@employees.Count)</h5>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control" placeholder="🔍 Search employees..." @bind="searchTerm" @bind:event="oninput" @onkeyup="SearchEmployees" />
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (filteredEmployees.Count == 0)
+            {
+                <p class="text-center text-muted py-4">No employees found.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Home Address</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in filteredEmployees)
+                            {
+                                <tr>
+                                    <td>@employee.Id</td>
+                                    <td>@employee.Name</td>
+                                    <td>@employee.Email</td>
+                                    <td>@employee.Phone</td>
+                                    <td>@employee.Department</td>
+                                    <td>@employee.HomeAddress</td>
+                                    <td>
+                                        @if (employee.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Employee> employees = new();
+    private List<Employee> filteredEmployees = new();
+    private Employee newEmployee = new();
+    private string searchTerm = "";
+    private bool showAddForm = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEmployees();
+    }
+
+    private async Task LoadEmployees()
+    {
+        employees = await EmployeeService.GetAllEmployeesAsync();
+        filteredEmployees = employees;
+    }
+
+    private async Task SearchEmployees()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            filteredEmployees = employees;
+        }
+        else
+        {
+            filteredEmployees = await EmployeeService.SearchEmployeesAsync(searchTerm);
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        newEmployee = new Employee();
+        showAddForm = true;
+    }
+
+    private async Task AddEmployee()
+    {
+        await EmployeeService.AddEmployeeAsync(newEmployee);
+        showAddForm = false;
+        await LoadEmployees();
+    }
+}

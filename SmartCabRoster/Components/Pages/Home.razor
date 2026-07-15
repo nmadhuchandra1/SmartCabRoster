@@ -1,0 +1,98 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Navigation
+
+<PageTitle>SmartCabRoster - Home</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-4 mb-4">🚗 SmartCabRoster</h1>
+            <p class="lead mb-5">AI-Powered Smart Cab Roster & Route Optimization Platform</p>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Employee"))">
+                        <div class="card-body text-center p-4">
+                            <div class="fs-1 mb-3">👤</div>
+                            <h5 class="card-title">Employee</h5>
+                            <p class="card-text">Book cabs and view your assignments</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Driver"))">
+                        <div class="card-body text-center p-4">
+                            <div class="fs-1 mb-3">🚘</div>
+                            <h5 class="card-title">Driver</h5>
+                            <p class="card-text">View your route and pickup schedule</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Admin"))">
+                        <div class="card-body text-center p-4">
+                            <div class="fs-1 mb-3">⚙️</div>
+                            <h5 class="card-title">Admin</h5>
+                            <p class="card-text">Manage resources and optimize routes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 p-4 bg-light rounded">
+                <h5 class="mb-3">✨ Key Features</h5>
+                <div class="row text-start">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li>✅ AI-Powered Route Optimization</li>
+                            <li>✅ Intelligent Employee Clustering</li>
+                            <li>✅ Real-time Cab Assignment</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li>✅ Automated Driver Allocation</li>
+                            <li>✅ Pickup Time Estimation</li>
+                            <li>✅ Attendance Tracking</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+
+@code {
+    private void SelectRole(string role)
+    {
+        AppState.SetRole(role);
+        
+        switch (role)
+        {
+            case "Employee":
+                Navigation.NavigateTo("/employee");
+                break;
+            case "Driver":
+                Navigation.NavigateTo("/driver");
+                break;
+            case "Admin":
+                Navigation.NavigateTo("/admin");
+                break;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+Id,Name,LicenseNumber,Phone,Email,Status,IsActive
+1,John Doe,KA1234567890,9876543230,john.doe@company.com,Available,true
+2,Mike Smith,KA2345678901,9876543231,mike.smith@company.com,Available,true
+3,Sara Jones,KA3456789012,9876543232,sara.jones@company.com,Available,true
+4,David Brown,KA4567890123,9876543233,david.brown@company.com,Available,true
+5,Lisa White,KA5678901234,9876543234,lisa.white@company.com,Available,true
+6,Tom Wilson,KA6789012345,9876543235,tom.wilson@company.com,OnLeave,false
+7,Emma Davis,KA7890123456,9876543236,emma.davis@company.com,Available,true
+8,James Taylor,KA8901234567,9876543237,james.taylor@company.com,Available,true

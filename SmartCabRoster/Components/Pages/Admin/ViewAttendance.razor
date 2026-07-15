@@ -1,0 +1,168 @@
+@page "/admin/attendance"
+@rendermode InteractiveServer
+@inject IAttendanceService AttendanceService
+@inject ICabService CabService
+@inject IDriverService DriverService
+
+<PageTitle>Attendance Report</PageTitle>
+
+<div class="container mt-4">
+    <h2>Attendance Report</h2>
+    <p class="text-muted">Track daily cab usage</p>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-0">Select Date</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="date" class="form-control" @bind="selectedDate" @bind:event="oninput" @onchange="LoadAttendance" />
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="fs-3 text-success">@presentCount</div>
+                            <small class="text-muted">Present</small>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="fs-3 text-danger">@absentCount</div>
+                            <small class="text-muted">Absent</small>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="fs-3 text-primary">@totalCount</div>
+                            <small class="text-muted">Total</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Attendance Records (@attendanceRecords.Count)</h5>
+                </div>
+                <div class="card-body">
+                    @if (attendanceRecords.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <div class="fs-1 mb-3">📊</div>
+                            <p class="text-muted">No attendance records for this date</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Cab Number</th>
+                                        <th>Driver</th>
+                                        <th>Pickup Time</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var record in attendanceRecords)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@record.Employee?.Name</strong><br />
+                                                <small class="text-muted">@record.Employee?.Department</small>
+                                            </td>
+                                            <td>
+                                                @if (record.CabId.HasValue)
+                                                {
+                                                    @cabNumbers.GetValueOrDefault(record.CabId.Value, "N/A")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (record.DriverId.HasValue)
+                                                {
+                                                    @driverNames.GetValueOrDefault(record.DriverId.Value, "N/A")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (record.PickupTime.HasValue)
+                                                {
+                                                    @record.PickupTime.Value.ToString("hh:mm tt")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (record.Status == "Present")
+                                                {
+                                                    <span class="badge bg-success">✓ Present</span>
+                                                }
+                                                else if (record.Status == "Absent")
+                                                {
+                                                    <span class="badge bg-danger">✗ Absent</span>
+                                                }
+                                                else if (record.Status == "Late")
+                                                {
+                                                    <span class="badge bg-warning">⏰ Late</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small>@(record.Remarks ?? "-")</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime selectedDate = DateTime.Today;
+    private List<Attendance> attendanceRecords = new();
+    private Dictionary<int, string> cabNumbers = new();
+    private Dictionary<int, string> driverNames = new();
+    private int presentCount = 0;
+    private int absentCount = 0;
+    private int totalCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReferenceData();
+        await LoadAttendance();
+    }
+
+    private async Task LoadReferenceData()
+    {
+        var cabs = await CabService.GetAllCabsAsync();
+        cabNumbers = cabs.ToDictionary(c => c.Id, c => c.CabNumber);
+
+        var drivers = await DriverService.GetAllDriversAsync();
+        driverNames = drivers.ToDictionary(d => d.Id, d => d.Name);
+    }
+
+    private async Task LoadAttendance()
+    {
+        attendanceRecords = await AttendanceService.GetAttendanceByDateAsync(selectedDate);
+        totalCount = attendanceRecords.Count;
+        presentCount = attendanceRecords.Count(a => a.Status == "Present");
+        absentCount = attendanceRecords.Count(a => a.Status == "Absent");
+    }
+}

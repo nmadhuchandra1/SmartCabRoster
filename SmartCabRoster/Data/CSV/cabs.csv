@@ -1,0 +1,9 @@
+Id,CabNumber,Capacity,Status,Model,IsActive
+1,KA-01-AB-1234,6,Available,Toyota Innova,true
+2,KA-01-AB-5678,4,Available,Maruti Ertiga,true
+3,KA-01-CD-9012,7,Available,Mahindra Xylo,true
+4,KA-01-CD-3456,6,Available,Toyota Innova,true
+5,KA-01-EF-7890,5,Available,Maruti Ertiga,true
+6,KA-01-GH-2345,6,Maintenance,Toyota Innova,true
+7,KA-01-IJ-6789,4,Available,Maruti Ertiga,true
+8,KA-01-KL-0123,7,Available,Mahindra Xylo,true

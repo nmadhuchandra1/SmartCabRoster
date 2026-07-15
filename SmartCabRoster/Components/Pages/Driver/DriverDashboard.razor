@@ -1,0 +1,142 @@
+@page "/driver"
+@inject IDriverService DriverService
+@inject IRouteOptimizationService RouteOptimizationService
+@inject AppState AppState
+
+<PageTitle>Driver Dashboard</PageTitle>
+
+<div class="container mt-4">
+    <h2>Welcome, @driverName</h2>
+    <p class="text-muted">Your route for tomorrow</p>
+
+    <div class="row mt-4">
+        @if (routeDetails != null && routeDetails.Stops.Count > 0)
+        {
+            <div class="col-md-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Tomorrow's Assignment - @DateTime.Today.AddDays(1).ToString("dddd, MMMM dd, yyyy")</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <strong>Assigned Cab:</strong><br />
+                                <span class="fs-5 text-primary">@routeDetails.CabNumber</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Total Pickups:</strong><br />
+                                <span class="fs-5">@routeDetails.Stops.Count Employees</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Route Distance:</strong><br />
+                                <span class="fs-5">@routeDetails.TotalDistance.ToString("F2") km</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Est. Duration:</strong><br />
+                                <span class="fs-5">@routeDetails.EstimatedDuration mins</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">📍 Pickup Route (in order)</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var stop in routeDetails.Stops.OrderBy(s => s.Order))
+                        {
+                            <div class="card mb-3 border-start border-5 border-primary">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-1">
+                                            <div class="badge bg-primary rounded-circle p-3 fs-5">
+                                                @stop.Order
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <h6 class="mb-0">@stop.EmployeeName</h6>
+                                            <small class="text-muted">📞 @stop.EmployeePhone</small>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <small class="text-muted">📍 Address:</small><br />
+                                            @stop.Address
+                                        </div>
+                                        <div class="col-md-3 text-end">
+                                            <strong class="text-primary fs-5">@stop.EstimatedPickupTime.ToString("hh:mm tt")</strong><br />
+                                            <small class="text-muted">Estimated Time</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="mt-4 text-center">
+                            <button class="btn btn-success btn-lg">
+                                <span class="bi bi-check-circle"></span> Start Route
+                            </button>
+                            <button class="btn btn-outline-primary btn-lg ms-2">
+                                <span class="bi bi-map"></span> View on Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <div class="fs-1 mb-3">🚗</div>
+                        <h5>No Assignment Yet</h5>
+                        <p class="text-muted">You don't have any route assignment for tomorrow. Check back after route optimization.</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (routeDetails != null && routeDetails.Stops.Count > 0)
+    {
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6>📋 Driver Instructions</h6>
+                        <ul class="small mb-0">
+                            <li>Follow the pickup order as listed above</li>
+                            <li>Call employees if you're running late</li>
+                            <li>Wait maximum 2 minutes at each stop</li>
+                            <li>Mark pickup complete after each stop</li>
+                            <li>Report any issues to admin immediately</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string driverName = "Driver";
+    private RouteDetails? routeDetails;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppState.SetRole("Driver");
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var tomorrow = DateTime.Today.AddDays(1);
+        var driver = await DriverService.GetDriverByIdAsync(AppState.CurrentUserId);
+        
+        if (driver != null)
+        {
+            driverName = driver.Name;
+            routeDetails = await RouteOptimizationService.GetRouteDetailsByDriverAsync(driver.Id, tomorrow);
+        }
+    }
+}

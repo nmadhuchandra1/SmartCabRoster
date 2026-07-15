@@ -1,0 +1,252 @@
+@page "/admin/route-optimization"
+@rendermode InteractiveServer
+@inject IBookingService BookingService
+@inject ICabService CabService
+@inject IDriverService DriverService
+@inject IRouteOptimizationService RouteOptimizationService
+
+<PageTitle>AI Route Optimization</PageTitle>
+
+<div class="container mt-4">
+    <h2>🤖 AI Route Optimization</h2>
+    <p class="text-muted">Automatically optimize cab routes using AI</p>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Optimization Target</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label"><strong>Target Date:</strong></label>
+                            <input type="date" class="form-control" @bind="targetDate" />
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <div class="fs-4 text-primary">@totalBookings</div>
+                                    <small class="text-muted">Total Bookings</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="fs-4 text-success">@availableCabs</div>
+                                    <small class="text-muted">Available Cabs</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="fs-4 text-warning">@availableDrivers</div>
+                                    <small class="text-muted">Available Drivers</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <button class="btn btn-success btn-lg" @onclick="OptimizeRoutes" disabled="@isOptimizing">
+                            @if (isOptimizing)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Optimizing Routes...</span>
+                            }
+                            else
+                            {
+                                <span class="bi bi-robot me-2"></span>
+                                <span>Generate Optimized Routes</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @if (optimizationResult != null)
+            {
+                <div class="card shadow-sm mb-4 @(optimizationResult.Success ? "border-success" : "border-danger")">
+                    <div class="card-header @(optimizationResult.Success ? "bg-success" : "bg-danger") text-white">
+                        <h5 class="mb-0">
+                            @if (optimizationResult.Success)
+                            {
+                                <span>✅ Optimization Successful!</span>
+                            }
+                            else
+                            {
+                                <span>❌ Optimization Failed</span>
+                            }
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">@optimizationResult.Message</p>
+                        
+                        @if (optimizationResult.Success)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-body">
+                                            <div class="fs-3 text-primary">@optimizationResult.CabsUsed</div>
+                                            <small>Cabs Used</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-body">
+                                            <div class="fs-3 text-success">@optimizationResult.EmployeesGrouped</div>
+                                            <small>Employees Grouped</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-body">
+                                            <div class="fs-3 text-info">@optimizationResult.TotalDistance km</div>
+                                            <small>Total Distance</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-body">
+                                            <div class="fs-3 text-warning">@optimizationResult.EstimatedTimeHours hrs</div>
+                                            <small>Est. Duration</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="mt-4 mb-3">📊 Cab Assignments</h6>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Cab Number</th>
+                                            <th>Driver</th>
+                                            <th>Employees</th>
+                                            <th>Distance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var assignment in optimizationResult.Assignments)
+                                        {
+                                            <tr>
+                                                <td><strong>@assignment.CabNumber</strong></td>
+                                                <td>@assignment.DriverName</td>
+                                                <td>@assignment.EmployeeCount employees</td>
+                                                <td>@assignment.Distance.ToString("F2") km</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4 text-center">
+                                <button class="btn btn-primary btn-lg" @onclick="PublishRoutes">
+                                    <span class="bi bi-send"></span> Publish Routes to Employees
+                                </button>
+                                <button class="btn btn-outline-secondary btn-lg ms-2" @onclick="ViewDetailedRoutes">
+                                    <span class="bi bi-eye"></span> View Detailed Routes
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (showDetailedRoutes && routeDetails.Count > 0)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">📍 Detailed Route Information</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var route in routeDetails)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <strong>@route.CabNumber</strong> - Driver: @route.DriverName (@route.Stops.Count stops)
+                                </div>
+                                <div class="card-body">
+                                    <ol class="list-group list-group-numbered">
+                                        @foreach (var stop in route.Stops.OrderBy(s => s.Order))
+                                        {
+                                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                                <div class="ms-2 me-auto">
+                                                    <div class="fw-bold">@stop.EmployeeName</div>
+                                                    @stop.Address
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill">@stop.EstimatedPickupTime.ToString("hh:mm tt")</span>
+                                            </li>
+                                        }
+                                    </ol>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime targetDate = DateTime.Today.AddDays(1);
+    private int totalBookings = 0;
+    private int availableCabs = 0;
+    private int availableDrivers = 0;
+    private bool isOptimizing = false;
+    private RouteOptimizationResult? optimizationResult;
+    private List<RouteDetails> routeDetails = new();
+    private bool showDetailedRoutes = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStats();
+    }
+
+    private async Task LoadStats()
+    {
+        totalBookings = await BookingService.GetBookingCountAsync(targetDate);
+        var cabs = await CabService.GetAvailableCabsAsync(targetDate);
+        availableCabs = cabs.Count;
+        var drivers = await DriverService.GetAvailableDriversAsync(targetDate);
+        availableDrivers = drivers.Count;
+    }
+
+    private async Task OptimizeRoutes()
+    {
+        isOptimizing = true;
+        optimizationResult = null;
+        showDetailedRoutes = false;
+
+        try
+        {
+            var bookings = await BookingService.GetPendingBookingsAsync(targetDate);
+            var cabs = await CabService.GetAvailableCabsAsync(targetDate);
+            var drivers = await DriverService.GetAvailableDriversAsync(targetDate);
+
+            optimizationResult = await RouteOptimizationService.OptimizeRoutesAsync(bookings, cabs, drivers, targetDate);
+        }
+        catch (Exception ex)
+        {
+            optimizationResult = new RouteOptimizationResult
+            {
+                Success = false,
+                Message = $"Error: {ex.Message}"
+            };
+        }
+        finally
+        {
+            isOptimizing = false;
+        }
+    }
+
+    private async Task PublishRoutes()
+    {
+        await RouteOptimizationService.PublishRoutesAsync(targetDate);
+        // In a real app, this would send notifications to employees and drivers
+    }
+
+    private async Task ViewDetailedRoutes()
+    {
+        routeDetails = await RouteOptimizationService.GetRouteDetailsByDateAsync(targetDate);
+        showDetailedRoutes = true;
+    }
+}

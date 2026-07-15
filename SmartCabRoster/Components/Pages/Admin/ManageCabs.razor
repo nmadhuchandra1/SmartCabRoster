@@ -1,0 +1,129 @@
+@page "/admin/cabs"
+@rendermode InteractiveServer
+@inject ICabService CabService
+
+<PageTitle>Manage Cabs</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Cab Management</h2>
+            <p class="text-muted mb-0">Manage cab fleet</p>
+        </div>
+        <button class="btn btn-primary" @onclick="ShowAddForm">
+            <span class="bi bi-plus-circle"></span> Add Cab
+        </button>
+    </div>
+
+    @if (showAddForm)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add New Cab</h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="@newCab" OnValidSubmit="AddCab">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cab Number *</label>
+                            <InputText class="form-control" @bind-Value="newCab.CabNumber" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Capacity *</label>
+                            <InputNumber class="form-control" @bind-Value="newCab.Capacity" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Model *</label>
+                            <InputText class="form-control" @bind-Value="newCab.Model" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status *</label>
+                            <InputSelect class="form-select" @bind-Value="newCab.Status">
+                                <option value="Available">Available</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="InUse">In Use</option>
+                            </InputSelect>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" @onclick="() => showAddForm = false">Cancel</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Cab Fleet (@cabs.Count Total)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Cab Number</th>
+                            <th>Model</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cab in cabs)
+                        {
+                            <tr>
+                                <td><strong>@cab.CabNumber</strong></td>
+                                <td>@cab.Model</td>
+                                <td>@cab.Capacity seats</td>
+                                <td>
+                                    @if (cab.Status == "Available")
+                                    {
+                                        <span class="badge bg-success">Available</span>
+                                    }
+                                    else if (cab.Status == "Maintenance")
+                                    {
+                                        <span class="badge bg-warning">Maintenance</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info">In Use</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Cab> cabs = new();
+    private Cab newCab = new();
+    private bool showAddForm = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCabs();
+    }
+
+    private async Task LoadCabs()
+    {
+        cabs = await CabService.GetAllCabsAsync();
+    }
+
+    private void ShowAddForm()
+    {
+        newCab = new Cab();
+        showAddForm = true;
+    }
+
+    private async Task AddCab()
+    {
+        await CabService.AddCabAsync(newCab);
+        showAddForm = false;
+        await LoadCabs();
+    }
+}

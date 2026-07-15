@@ -1,0 +1,176 @@
+@page "/employee"
+@inject IBookingService BookingService
+@inject IEmployeeService EmployeeService
+@inject IRouteOptimizationService RouteOptimizationService
+@inject AppState AppState
+
+<PageTitle>Employee Dashboard</PageTitle>
+
+<div class="container mt-4">
+    <h2>Welcome, @employeeName</h2>
+    <p class="text-muted">Book your cab and view your assignment</p>
+
+    <div class="row mt-4">
+        <div class="col-md-8">
+            @if (todayBooking != null)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Your Booking for Tomorrow</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Date:</strong> @todayBooking.BookingDate.ToString("dddd, MMMM dd, yyyy")</p>
+                                <p><strong>Pickup Location:</strong> @todayBooking.PickupAddress</p>
+                                <p><strong>Status:</strong> 
+                                    @if (todayBooking.Status == "Confirmed")
+                                    {
+                                        <span class="badge bg-success">✓ Confirmed</span>
+                                    }
+                                    else if (todayBooking.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning">⏳ Pending AI Assignment</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@todayBooking.Status</span>
+                                    }
+                                </p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <button class="btn btn-danger" @onclick="CancelBooking">Cancel Booking</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (todayBooking.Status == "Confirmed" && cabAssignment != null)
+                {
+                    <div class="card shadow-sm border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">🎉 Your Cab Assignment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-success">Cab Details</h6>
+                                    <p class="mb-1"><strong>Cab Number:</strong> @cabAssignment.CabNumber</p>
+                                    <p class="mb-3"><strong>Model:</strong> @cabModel</p>
+                                    
+                                    <h6 class="text-success">Driver Details</h6>
+                                    <p class="mb-1"><strong>Name:</strong> @cabAssignment.DriverName</p>
+                                    <p class="mb-3"><strong>Phone:</strong> @cabAssignment.DriverPhone</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-success">Pickup Information</h6>
+                                    <p class="mb-1"><strong>Pickup Time:</strong> <span class="fs-4 text-primary">@pickupTime</span></p>
+                                    <p class="mb-1"><strong>Your Stop:</strong> #@pickupOrder of @totalStops</p>
+                                    <p class="mb-3"><strong>Total Distance:</strong> @totalDistance km</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <div class="fs-1 mb-3">🚕</div>
+                        <h5>No Booking Yet</h5>
+                        <p class="text-muted">You haven't booked a cab for tomorrow</p>
+                        <a href="/employee/book" class="btn btn-primary">Book Cab Now</a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">📋 How It Works</h6>
+                    <ol class="small">
+                        <li>Book your cab before 8:00 PM</li>
+                        <li>AI optimizes routes overnight</li>
+                        <li>Check your assignment in the morning</li>
+                        <li>Be ready at your pickup time</li>
+                    </ol>
+                    <hr />
+                    <p class="small text-muted mb-0">
+                        <strong>Tip:</strong> Bookings close at 8:00 PM daily. Book early to ensure availability!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string employeeName = "Employee";
+    private Booking? todayBooking;
+    private RouteDetails? cabAssignment;
+    private string cabModel = "";
+    private string pickupTime = "";
+    private int pickupOrder = 0;
+    private int totalStops = 0;
+    private double totalDistance = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppState.SetRole("Employee");
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        var tomorrow = DateTime.Today.AddDays(1);
+        var employee = await EmployeeService.GetEmployeeByIdAsync(AppState.CurrentUserId);
+        
+        if (employee != null)
+        {
+            employeeName = employee.Name;
+            var bookings = await BookingService.GetBookingsByEmployeeAsync(employee.Id);
+            // Get the most recent non-cancelled booking for tomorrow
+            todayBooking = bookings
+                .Where(b => b.BookingDate.Date == tomorrow.Date && b.Status != "Cancelled")
+                .OrderByDescending(b => b.Id)
+                .FirstOrDefault();
+
+            if (todayBooking != null && todayBooking.Status == "Confirmed")
+            {
+                // Get assignment details
+                var routes = await RouteOptimizationService.GetRouteDetailsByDateAsync(tomorrow);
+                
+                foreach (var route in routes)
+                {
+                    var stop = route.Stops.FirstOrDefault(s => s.EmployeeId == employee.Id);
+                    if (stop != null)
+                    {
+                        cabAssignment = route;
+                        pickupTime = stop.EstimatedPickupTime.ToString("hh:mm tt");
+                        pickupOrder = stop.Order;
+                        totalStops = route.Stops.Count;
+                        totalDistance = Math.Round(route.TotalDistance, 2);
+                        
+                        // Get cab model
+                        var cabService = new CabService(new CsvDataService<Cab>(new ConfigurationBuilder().AddJsonFile("appsettings.json").Build()));
+                        var cab = await cabService.GetCabByIdAsync(route.CabId);
+                        cabModel = cab?.Model ?? "N/A";
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    private async Task CancelBooking()
+    {
+        if (todayBooking != null)
+        {
+            await BookingService.CancelBookingAsync(todayBooking.Id);
+            todayBooking = null;
+            StateHasChanged();
+        }
+    }
+}
