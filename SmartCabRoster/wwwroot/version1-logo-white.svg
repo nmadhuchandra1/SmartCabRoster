@@ -1,0 +1,8 @@
+<svg width="140" height="32" viewBox="0 0 140 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Triangle Logo -->
+  <path d="M12 4L20 20H4L12 4Z" fill="white"/>
+  <path d="M12 8L16 16H8L12 8Z" fill="#004d5c"/>
+  
+  <!-- VERSION 1 Text -->
+  <text x="28" y="21" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="white" letter-spacing="1.5">VERSION 1</text>
+</svg>

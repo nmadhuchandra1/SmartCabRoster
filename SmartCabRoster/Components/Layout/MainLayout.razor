@@ -11,8 +11,10 @@
         <header class="top-header">
             <div class="header-left">
                 <div class="brand-logo">
+                    <img src="/version1-logo.svg" alt="VERSION 1" class="version-logo" />
+                    <div class="brand-divider"></div>
                     <span class="logo-icon">🚗</span>
-                    <span class="logo-text">SmartCabRoster</span>
+                    <span class="logo-text">SmartCommute AI</span>
                 </div>
             </div>
             <div class="header-center">
@@ -23,18 +25,13 @@
             </div>
             <div class="header-right">
                 <div class="role-switcher">
+                    <label class="role-label">Switch Role:</label>
                     <select class="role-select" onchange="window.location.href = this.value === 'Employee' ? '/employee' : this.value === 'Driver' ? '/driver' : '/admin'">
-                        <option value="Employee" selected="@(AppState.CurrentRole == "Employee")">👤 Employee</option>
-                        <option value="Driver" selected="@(AppState.CurrentRole == "Driver")">🚘 Driver</option>
-                        <option value="Admin" selected="@(AppState.CurrentRole == "Admin")">⚙️ Admin</option>
+                        <option value="Employee" selected="@(AppState.CurrentRole == "Employee")">Employee</option>
+                        <option value="Driver" selected="@(AppState.CurrentRole == "Driver")">Driver</option>
+                        <option value="Admin" selected="@(AppState.CurrentRole == "Admin")">Admin</option>
                     </select>
                 </div>
-                <button class="icon-btn" title="Notifications">
-                    <span>📬</span>
-                </button>
-                <button class="icon-btn" title="Help">
-                    <span>💬</span>
-                </button>
             </div>
         </header>
 

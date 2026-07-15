@@ -1,64 +1,200 @@
-﻿@page "/"
+@page "/"
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Navigation
 
-<PageTitle>SmartCabRoster - Home</PageTitle>
+<PageTitle>SmartCommute AI - Home</PageTitle>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 text-center">
-            <h1 class="display-4 mb-4">🚗 SmartCabRoster</h1>
-            <p class="lead mb-5">AI-Powered Smart Cab Roster & Route Optimization Platform</p>
-            
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Employee"))">
-                        <div class="card-body text-center p-4">
-                            <div class="fs-1 mb-3">👤</div>
-                            <h5 class="card-title">Employee</h5>
-                            <p class="card-text">Book cabs and view your assignments</p>
+<div class="hero-section fade-in-up">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center" style="position: relative; z-index: 1;">
+                <div class="mb-3">
+                    <span style="font-size: 80px;">🚖</span>
+                </div>
+                <h1 class="hero-title">SmartCommute AI</h1>
+                <p class="hero-subtitle">AI-Powered Cab Roster & Route Optimization Platform</p>
+                <div class="row g-4 mt-4">
+                    <div class="col-md-4">
+                        <div class="feature-box" @onclick="@(() => SelectRole("Employee"))" style="cursor: pointer;">
+                            <div class="feature-icon">👤</div>
+                            <h3 class="feature-title">EMPLOYEE</h3>
+                            <p class="feature-description">
+                                Book cabs and view your assignments<br/>
+                                Track your pickup status in real-time
+                            </p>
                         </div>
                     </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Driver"))">
-                        <div class="card-body text-center p-4">
-                            <div class="fs-1 mb-3">🚘</div>
-                            <h5 class="card-title">Driver</h5>
-                            <p class="card-text">View your route and pickup schedule</p>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-box" @onclick="@(() => SelectRole("Driver"))" style="cursor: pointer;">
+                            <div class="feature-icon">🚘</div>
+                            <h3 class="feature-title">DRIVER</h3>
+                            <p class="feature-description">
+                                View optimized routes<br/>
+                                See your pickup schedule & assignments
+                            </p>
                         </div>
                     </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm hover-card" @onclick="@(() => SelectRole("Admin"))">
-                        <div class="card-body text-center p-4">
-                            <div class="fs-1 mb-3">⚙️</div>
-                            <h5 class="card-title">Admin</h5>
-                            <p class="card-text">Manage resources and optimize routes</p>
+                    
+                    <div class="col-md-4">
+                        <div class="feature-box" @onclick="@(() => SelectRole("Admin"))" style="cursor: pointer;">
+                            <div class="feature-icon">⚙️</div>
+                            <h3 class="feature-title">ADMIN</h3>
+                            <p class="feature-description">
+                                Manage resources<br/>
+                                AI-powered route optimization
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
 
-            <div class="mt-5 p-4 bg-light rounded">
-                <h5 class="mb-3">✨ Key Features</h5>
-                <div class="row text-start">
-                    <div class="col-md-6">
-                        <ul class="list-unstyled">
-                            <li>✅ AI-Powered Route Optimization</li>
-                            <li>✅ Intelligent Employee Clustering</li>
-                            <li>✅ Real-time Cab Assignment</li>
-                        </ul>
+<div class="container my-5">
+    <div class="row g-4 mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 style="color: var(--primary-teal); font-weight: 700; font-size: 36px; margin-bottom: 16px;">
+                🎯 THE PROBLEM
+            </h2>
+            <p style="color: var(--text-gray); font-size: 18px;">
+                Manual process is inefficient, error-prone and costly
+            </p>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-number">100</div>
+                <div class="stat-label">Employees</div>
+                <p style="color: var(--text-gray); font-size: 13px; margin-top: 8px;">@@HQ, SJ, JP & IT</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Pickup Slots</div>
+                <p style="color: var(--text-gray); font-size: 13px; margin-top: 8px;">@@8 AM, 10 AM, 12 PM</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Drop Slots</div>
+                <p style="color: var(--text-gray); font-size: 13px; margin-top: 8px;">@@6 PM, 8 PM, 10 PM</p>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <div class="stat-number">12</div>
+                <div class="stat-label">Mandatory Days</div>
+                <p style="color: var(--text-gray); font-size: 13px; margin-top: 8px;">Office Days/Month</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 style="color: var(--primary-teal); font-weight: 700; font-size: 36px; margin-bottom: 16px;">
+                🚀 KEY FEATURES
+            </h2>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-4 h-100 text-center">
+                <div style="font-size: 48px; margin-bottom: 16px;">🗺️</div>
+                <h5 style="color: var(--primary-teal); font-weight: 600; margin-bottom: 12px;">AI ROUTE OPTIMIZATION</h5>
+                <p style="color: var(--text-gray); font-size: 14px;">
+                    Distance-based clustering to create the most efficient routes and reduce travel time
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-4 h-100 text-center">
+                <div style="font-size: 48px; margin-bottom: 16px;">🚖</div>
+                <h5 style="color: var(--primary-teal); font-weight: 600; margin-bottom: 12px;">SMART CAB ALLOCATION</h5>
+                <p style="color: var(--text-gray); font-size: 14px;">
+                    Maximum 4 employees per cab with gender and shift compatibility
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-4 h-100 text-center">
+                <div style="font-size: 48px; margin-bottom: 16px;">📱</div>
+                <h5 style="color: var(--primary-teal); font-weight: 600; margin-bottom: 12px;">EMPLOYEE EXPERIENCE</h5>
+                <p style="color: var(--text-gray); font-size: 14px;">
+                    Mobile app with cab details, co-passengers list, pickup info, and real-time updates
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-4 h-100 text-center">
+                <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+                <h5 style="color: var(--primary-teal); font-weight: 600; margin-bottom: 12px;">ATTENDANCE MONITOR</h5>
+                <p style="color: var(--text-gray); font-size: 14px;">
+                    Tracks mandatory 12 office days/month and provides month-to-date attendance visibility
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card p-5 text-center">
+                <h3 style="color: var(--primary-teal); font-weight: 700; margin-bottom: 24px; font-size: 32px;">
+                    💡 AI-POWERED WORKFLOW
+                </h3>
+                <p style="color: var(--text-gray); font-size: 16px; line-height: 1.8; max-width: 900px; margin: 0 auto;">
+                    <strong style="color: var(--text-white);">Employee Books</strong> 
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">AI Groups Nearby Employees</strong>
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">Gender & Shift Check</strong>
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">Route Optimization</strong>
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">Cab Allocation</strong>
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">Notification to Employees</strong>
+                    <span style="color: var(--primary-teal); margin: 0 12px;">→</span>
+                    <strong style="color: var(--text-white);">Attendance Tracking</strong>
+                </p>
+                
+                <div class="row g-4 mt-4">
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-label">🕒 Reduction</div>
+                            <div class="info-value">80%</div>
+                            <p style="color: var(--text-gray); font-size: 12px; margin-top: 4px;">in roster planning time</p>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <ul class="list-unstyled">
-                            <li>✅ Automated Driver Allocation</li>
-                            <li>✅ Pickup Time Estimation</li>
-                            <li>✅ Attendance Tracking</li>
-                        </ul>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-label">🚗 Occupancy</div>
+                            <div class="info-value">90%+</div>
+                            <p style="color: var(--text-gray); font-size: 12px; margin-top: 4px;">optimized cab occupancy</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-label">📊 Visibility</div>
+                            <div class="info-value">100%</div>
+                            <p style="color: var(--text-gray); font-size: 12px; margin-top: 4px;">transport visibility</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-label">📅 Compliance</div>
+                            <div class="info-value">12-Day</div>
+                            <p style="color: var(--text-gray); font-size: 12px; margin-top: 4px;">hybrid attendance</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -67,13 +203,16 @@
 </div>
 
 <style>
-    .hover-card {
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
+    .closing-section {
+        background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+        padding: 80px 0;
+        margin-top: 80px;
+        border-top: 1px solid var(--border-light);
     }
-    .hover-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    
+    @@keyframes shimmer {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.6; }
     }
 </style>
 
@@ -82,17 +221,17 @@
     {
         AppState.SetRole(role);
         
-        switch (role)
+        if (role == "Employee")
         {
-            case "Employee":
-                Navigation.NavigateTo("/employee");
-                break;
-            case "Driver":
-                Navigation.NavigateTo("/driver");
-                break;
-            case "Admin":
-                Navigation.NavigateTo("/admin");
-                break;
+            Navigation.NavigateTo("/employee");
+        }
+        else if (role == "Driver")
+        {
+            Navigation.NavigateTo("/driver");
+        }
+        else if (role == "Admin")
+        {
+            Navigation.NavigateTo("/admin");
         }
     }
 }

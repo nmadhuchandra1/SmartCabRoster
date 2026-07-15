@@ -3,81 +3,190 @@
 
 <div class="nav-container">
     <nav class="main-nav">
-        <div class="nav-section">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="nav-icon">🏠</span>
-                <span class="nav-text">Home</span>
-            </NavLink>
-        </div>
+        <NavLink class="nav-card" href="" Match="NavLinkMatch.All">
+            <div class="nav-icon blue-icon">⊞</div>
+            <div class="nav-content">
+                <div class="nav-title">Home</div>
+                <div class="nav-subtitle">Overview & quick access</div>
+            </div>
+        </NavLink>
 
         @if (AppState.CurrentRole == "Employee")
         {
-            <div class="nav-section">
-                <div class="nav-section-title">Employee</div>
-                <NavLink class="nav-link" href="employee">
-                    <span class="nav-icon">📊</span>
-                    <span class="nav-text">Dashboard</span>
-                </NavLink>
-                <NavLink class="nav-link" href="employee/book">
-                    <span class="nav-icon">➕</span>
-                    <span class="nav-text">Book Cab</span>
-                </NavLink>
-            </div>
+            <NavLink class="nav-card" href="employee">
+                <div class="nav-icon purple-icon">🚗</div>
+                <div class="nav-content">
+                    <div class="nav-title">Dashboard</div>
+                    <div class="nav-subtitle">View your bookings & assignments</div>
+                </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="employee/book">
+                <div class="nav-icon orange-icon">📅</div>
+                <div class="nav-content">
+                    <div class="nav-title">Book Cab</div>
+                    <div class="nav-subtitle">Make a new booking</div>
+                </div>
+            </NavLink>
         }
         
         @if (AppState.CurrentRole == "Driver")
         {
-            <div class="nav-section">
-                <div class="nav-section-title">Driver</div>
-                <NavLink class="nav-link" href="driver">
-                    <span class="nav-icon">📊</span>
-                    <span class="nav-text">Dashboard</span>
-                </NavLink>
-            </div>
+            <NavLink class="nav-card" href="driver">
+                <div class="nav-icon purple-icon">🚗</div>
+                <div class="nav-content">
+                    <div class="nav-title">Dashboard</div>
+                    <div class="nav-subtitle">View your routes</div>
+                </div>
+            </NavLink>
         }
         
         @if (AppState.CurrentRole == "Admin")
         {
-            <div class="nav-section">
-                <div class="nav-section-title">Admin</div>
-                <NavLink class="nav-link" href="admin">
-                    <span class="nav-icon">📊</span>
-                    <span class="nav-text">Dashboard</span>
-                </NavLink>
-                <NavLink class="nav-link" href="admin/employees">
-                    <span class="nav-icon">👥</span>
-                    <span class="nav-text">Employees</span>
-                </NavLink>
-                <NavLink class="nav-link" href="admin/cabs">
-                    <span class="nav-icon">🚗</span>
-                    <span class="nav-text">Cabs</span>
-                </NavLink>
-                <NavLink class="nav-link" href="admin/drivers">
-                    <span class="nav-icon">🚘</span>
-                    <span class="nav-text">Drivers</span>
-                </NavLink>
-                <NavLink class="nav-link" href="admin/route-optimization">
-                    <span class="nav-icon">🤖</span>
-                    <span class="nav-text">AI Route Plan</span>
-                </NavLink>
-                <NavLink class="nav-link" href="admin/attendance">
-                    <span class="nav-icon">📅</span>
-                    <span class="nav-text">Attendance</span>
-                </NavLink>
-            </div>
-        }
-
-        <div class="nav-bottom">
-            <div class="user-profile">
-                <div class="user-avatar">👤</div>
-                <div class="user-info">
-                    <div class="user-name">Demo User</div>
-                    <div class="user-role">@AppState.CurrentRole</div>
+            <NavLink class="nav-card" href="admin">
+                <div class="nav-icon purple-icon">🚗</div>
+                <div class="nav-content">
+                    <div class="nav-title">Dashboard</div>
+                    <div class="nav-subtitle">Overview & statistics</div>
                 </div>
-            </div>
-        </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="admin/employees">
+                <div class="nav-icon teal-icon">👥</div>
+                <div class="nav-content">
+                    <div class="nav-title">Employees</div>
+                    <div class="nav-subtitle">Manage employees</div>
+                </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="admin/cabs">
+                <div class="nav-icon orange-icon">🚕</div>
+                <div class="nav-content">
+                    <div class="nav-title">Cabs</div>
+                    <div class="nav-subtitle">Manage cab fleet</div>
+                </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="admin/drivers">
+                <div class="nav-icon blue-icon">👤</div>
+                <div class="nav-content">
+                    <div class="nav-title">Drivers</div>
+                    <div class="nav-subtitle">Manage drivers</div>
+                </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="admin/route-optimization">
+                <div class="nav-icon green-icon">🤖</div>
+                <div class="nav-content">
+                    <div class="nav-title">AI Route Plan</div>
+                    <div class="nav-subtitle">Optimize routes with AI</div>
+                </div>
+            </NavLink>
+            
+            <NavLink class="nav-card" href="admin/attendance">
+                <div class="nav-icon purple-icon">📋</div>
+                <div class="nav-content">
+                    <div class="nav-title">Attendance</div>
+                    <div class="nav-subtitle">Track attendance</div>
+                </div>
+            </NavLink>
+        }
     </nav>
 </div>
+
+<style>
+    .nav-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        background: #FAFAFA;
+        border-right: 1px solid #E0E0E0;
+    }
+
+    .main-nav {
+        display: flex;
+        flex-direction: column;
+        padding: 20px 16px;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .nav-card {
+        display: flex !important;
+        align-items: center !important;
+        padding: 16px !important;
+        background: white !important;
+        border: 1px solid #E8E8E8 !important;
+        border-radius: 12px !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+        gap: 14px !important;
+        cursor: pointer !important;
+    }
+
+    .nav-card:hover {
+        border-color: #00BCD4 !important;
+        box-shadow: 0 2px 8px rgba(0, 188, 212, 0.15) !important;
+        transform: translateY(-2px) !important;
+        text-decoration: none !important;
+    }
+
+    .nav-card.active {
+        border-color: #00BCD4 !important;
+        border-left-width: 4px !important;
+        background: linear-gradient(90deg, rgba(0, 188, 212, 0.05) 0%, white 100%) !important;
+    }
+
+    .nav-icon {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 22px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .blue-icon {
+        background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%) !important;
+    }
+
+    .teal-icon {
+        background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 100%) !important;
+    }
+
+    .purple-icon {
+        background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%) !important;
+    }
+
+    .orange-icon {
+        background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%) !important;
+    }
+
+    .green-icon {
+        background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%) !important;
+    }
+
+    .nav-content {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+    }
+
+    .nav-title {
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        color: #212121 !important;
+    }
+
+    .nav-subtitle {
+        font-size: 12px !important;
+        color: #757575 !important;
+        line-height: 1.4 !important;
+    }
+</style>
 
 @code {
     protected override void OnInitialized()
